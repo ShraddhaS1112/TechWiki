@@ -1,0 +1,512 @@
+{
+  "topics": [
+    {
+      "slug": "python",
+      "title": "Python",
+      "icon": "🐍",
+      "summary": "A beginner-friendly programming language used for scripting, automation, data work and AI.",
+      "explanation": [
+        "Python is a general-purpose programming language. You write instructions in plain, readable lines and Python runs them one by one, so you can see results immediately without a long build step.",
+        "It became popular because the code looks close to English. Instead of spending time on language rules, you spend time on the problem you are solving.",
+        "Today Python is the default language for automation scripts, data analysis, web backends and almost everything in AI, because nearly every AI library ships a Python interface first."
+      ],
+      "keyPoints": [
+        "Interpreted: run a file directly with `python app.py`, no compile step.",
+        "Dynamically typed: you do not declare types, but you can add type hints for clarity.",
+        "Batteries included: a large standard library for files, dates, JSON and HTTP.",
+        "Packages: install anything extra with `pip install <name>`, isolated in a virtual environment.",
+        "Readability first: indentation defines blocks, so formatting is part of the language."
+      ],
+      "code": {
+        "language": "python",
+        "snippet": "# A tiny taste of Python\ntopics = [\"Python\", \"Cloud & AWS\", \"AI & LLMs\"]\n\nfor index, topic in enumerate(topics, start=1):\n    print(f\"{index}. {topic}\")\n\ndef shout(text: str) -> str:\n    return text.upper() + \"!\"\n\nprint(shout(\"learning\"))"
+      }
+    },
+    {
+      "slug": "cloud-and-aws",
+      "title": "Cloud & AWS",
+      "icon": "☁️",
+      "summary": "Renting computers, storage and services over the internet instead of buying and running your own servers.",
+      "explanation": [
+        "Cloud computing means someone else owns the hardware. You ask for a server, a database or storage, you get it in minutes, and you pay only while you use it.",
+        "AWS (Amazon Web Services) is the largest cloud provider. It is not one product but a catalogue of hundreds of building blocks that you combine into an application.",
+        "The mental shift is from \"a machine I maintain\" to \"a service I call\". If a machine dies, you replace it instead of repairing it, so applications are designed to be disposable and repeatable."
+      ],
+      "keyPoints": [
+        "EC2: a virtual machine you rent by the second.",
+        "S3: unlimited file storage addressed by bucket and key.",
+        "Lambda: run a function on demand with no server to manage.",
+        "RDS / DynamoDB: managed relational and NoSQL databases.",
+        "IAM: who is allowed to do what — the first thing to get right.",
+        "Regions and availability zones: where your data physically lives."
+      ]
+    },
+    {
+      "slug": "backend",
+      "title": "Backend",
+      "icon": "🧰",
+      "summary": "The server side of an application — APIs, business rules, data and the login system behind the screens a user sees.",
+      "explanation": [
+        "The backend is everything the user never sees. The frontend shows buttons and screens; the backend decides what those buttons are allowed to do, stores the result, and sends data back.",
+        "Most backends boil down to the same few jobs: expose an API, check who is calling and what they may do, read or write a database, talk to other services, and log enough to debug later.",
+        "A big part of backend design is deciding what not to build yourself. Login, token handling and user management are easy to get subtly wrong, so teams usually delegate them to a dedicated identity server such as Keycloak."
+      ],
+      "keyPoints": [
+        "API: the contract the frontend calls — usually REST or GraphQL over HTTPS.",
+        "Authentication: proving who the caller is. Authorization: deciding what they may do.",
+        "Persistence: a database plus migrations so the schema can change safely.",
+        "Statelessness: keep session data in a token or a shared store, not in one server's memory.",
+        "Caching and queues: serve repeat reads fast and push slow work into the background.",
+        "Observability: logs, metrics and traces, because you cannot fix what you cannot see."
+      ],
+      "children": [
+        {
+          "slug": "keycloak",
+          "title": "Keycloak",
+          "icon": "🔐",
+          "summary": "An open-source identity server that handles login, single sign-on and tokens so your own apps do not have to.",
+          "explanation": [
+            "Keycloak is an open-source Identity and Access Management server, now a CNCF project. You run it next to your applications and let it own everything about login: the login page, passwords, multi-factor, social login, user accounts, roles and tokens.",
+            "Your application stops storing passwords. It redirects the user to Keycloak, Keycloak authenticates them, and your app receives a signed token describing who they are and what they can do. Verifying that token is all the app has to do.",
+            "Because every app points at the same Keycloak, the user logs in once and silently gets into all of them — that is single sign-on. Logging out, disabling an account or forcing a password reset happens in one place too.",
+            "Keycloak speaks the standards: OpenID Connect and OAuth 2.0 for modern apps, SAML 2.0 for older enterprise ones, and LDAP or Active Directory for existing user directories.",
+            "Click any card below for a short definition and a little more detail."
+          ],
+          "keyPoints": [
+            "Your app never stores passwords — Keycloak owns the login page and the user accounts.",
+            "Everything lives inside a realm, which has its own users, clients, roles and login settings.",
+            "Each application is registered as a client before it is allowed to ask for tokens.",
+            "A successful login returns signed tokens; your API trusts a request by checking the token.",
+            "Roles are carried inside the token, so one login settles both who the user is and what they may do.",
+            "One Keycloak serves many applications — that is what makes single sign-on and central logout possible."
+          ],
+          "cards": [
+            {
+              "title": "Realm",
+              "icon": "🏛️",
+              "definition": "An isolated tenant holding its own users, clients, roles and login settings.",
+              "detail": "Users in one realm cannot see or sign into another. The built-in master realm is only for administering Keycloak itself, so create a separate realm for your applications.",
+              "code": {
+                "language": "bash",
+                "snippet": "# Every endpoint is scoped to a realm\nhttps://auth.example.com/realms/techwiki/.well-known/openid-configuration"
+              }
+            },
+            {
+              "title": "Client",
+              "icon": "📱",
+              "definition": "One registered application that is allowed to ask Keycloak for tokens.",
+              "detail": "A confidential client (a backend) can keep a secret, so it authenticates with one. A public client (a browser SPA or a mobile app) cannot hide anything, so it uses PKCE instead of a secret.",
+              "code": {
+                "language": "json",
+                "snippet": "{\n  \"clientId\": \"techwiki-web\",\n  \"publicClient\": true,\n  \"redirectUris\": [\"https://techwiki.example.com/*\"],\n  \"webOrigins\": [\"https://techwiki.example.com\"]\n}"
+              }
+            },
+            {
+              "title": "Users, Roles & Groups",
+              "icon": "👥",
+              "definition": "Accounts, the permissions assigned to them, and a way to assign those in bulk.",
+              "detail": "Realm roles apply everywhere; client roles apply to one application. Groups bundle roles so a new joiner gets the right access by being added to one group.",
+              "code": {
+                "language": "json",
+                "snippet": "// Roles arrive inside the access token\n{\n  \"preferred_username\": \"shraddha\",\n  \"realm_access\": { \"roles\": [\"wiki-reader\"] },\n  \"resource_access\": { \"techwiki-api\": { \"roles\": [\"editor\"] } }\n}"
+              }
+            },
+            {
+              "title": "OpenID Connect (OIDC)",
+              "icon": "🪪",
+              "definition": "The login protocol Keycloak uses: OAuth 2.0 plus an identity token.",
+              "detail": "OAuth 2.0 on its own only grants access to an API. OIDC adds the ID token, which tells your app who the user actually is. It is the default choice for anything new.",
+              "code": {
+                "language": "bash",
+                "snippet": "# Core endpoints, all under one realm\n/protocol/openid-connect/auth      # login redirect\n/protocol/openid-connect/token    # get tokens\n/protocol/openid-connect/userinfo # profile\n/protocol/openid-connect/logout   # sign out"
+              }
+            },
+            {
+              "title": "Authorization Code Flow",
+              "icon": "↩️",
+              "definition": "The standard browser login: redirect to Keycloak, come back with a short-lived code, swap it for tokens.",
+              "detail": "The code arrives in the browser URL but is useless on its own — tokens are issued on a separate back-channel call. This is the recommended flow for web, SPA and mobile apps, always combined with PKCE.",
+              "code": {
+                "language": "bash",
+                "snippet": "GET /realms/techwiki/protocol/openid-connect/auth\n  ?client_id=techwiki-web\n  &response_type=code\n  &scope=openid%20profile\n  &redirect_uri=https://techwiki.example.com/callback\n  &code_challenge=<hash>&code_challenge_method=S256"
+              }
+            },
+            {
+              "title": "PKCE",
+              "icon": "🧩",
+              "definition": "Proof Key for Code Exchange — proves the app that redeems the login code is the same one that started the login.",
+              "detail": "Before redirecting, the app invents a random secret called the code_verifier and sends only its SHA-256 hash (the code_challenge). When it later exchanges the code for tokens it must present the original verifier. An attacker who steals the code from the redirect cannot use it, because they never saw the verifier. Keycloak enforces this when you set the client's Proof Key for Code Exchange Code Challenge Method to S256 — mandatory for public clients such as SPAs and mobile apps, and recommended for all of them.",
+              "code": {
+                "language": "bash",
+                "snippet": "# 1. App generates a random verifier and hashes it\ncode_verifier=$(openssl rand -base64 60 | tr -d '/+=' | cut -c1-64)\ncode_challenge=$(printf %s \"$code_verifier\" | openssl dgst -sha256 -binary \\\n  | openssl base64 | tr '/+' '_-' | tr -d '=')\n\n# 2. Login request carries the challenge\n#    ...&code_challenge=$code_challenge&code_challenge_method=S256\n\n# 3. Token request proves it with the verifier\ncurl -X POST \"$KC/realms/techwiki/protocol/openid-connect/token\" \\\n  -d grant_type=authorization_code \\\n  -d client_id=techwiki-web \\\n  -d code=\"$CODE\" \\\n  -d redirect_uri=https://techwiki.example.com/callback \\\n  -d code_verifier=\"$code_verifier\""
+              }
+            },
+            {
+              "title": "Direct Access Grants",
+              "icon": "🔑",
+              "definition": "Keycloak's name for the password grant: send a username and password straight to the token endpoint and get tokens back.",
+              "detail": "No browser and no redirect — your own app collects the credentials and exchanges them in one call. Turn it on with the Direct access grants enabled toggle on the client. It is genuinely useful for automated tests, scripts and trusted first-party tools, but it is discouraged for real user login: the user types their password into your app instead of Keycloak's login page, which skips multi-factor, social login, consent and brute-force protections. OAuth 2.1 removes this grant altogether, so prefer Authorization Code with PKCE for anything user-facing.",
+              "code": {
+                "language": "bash",
+                "snippet": "curl -X POST \"$KC/realms/techwiki/protocol/openid-connect/token\" \\\n  -d grant_type=password \\\n  -d client_id=techwiki-tests \\\n  -d username=qa.user \\\n  -d password='<password>' \\\n  -d scope=openid\n\n# -> { \"access_token\": \"ey...\", \"refresh_token\": \"ey...\", \"expires_in\": 300 }"
+              }
+            },
+            {
+              "title": "Client Credentials",
+              "icon": "🤝",
+              "definition": "Machine-to-machine login where a service authenticates as itself, with no user involved.",
+              "detail": "Used by cron jobs, backend services and integrations. The token has a service account identity instead of a person, so give it only the roles that job needs.",
+              "code": {
+                "language": "bash",
+                "snippet": "curl -X POST \"$KC/realms/techwiki/protocol/openid-connect/token\" \\\n  -d grant_type=client_credentials \\\n  -d client_id=report-service \\\n  -d client_secret=\"$CLIENT_SECRET\""
+              }
+            },
+            {
+              "title": "Tokens: Access, ID, Refresh",
+              "icon": "🎟️",
+              "definition": "Three signed JWTs with three different jobs.",
+              "detail": "The access token is sent to your API as a bearer token and is short-lived, often five minutes. The ID token describes the user to the frontend. The refresh token quietly gets a new access token so the user is not thrown out every few minutes.",
+              "code": {
+                "language": "bash",
+                "snippet": "curl -X POST \"$KC/realms/techwiki/protocol/openid-connect/token\" \\\n  -d grant_type=refresh_token \\\n  -d client_id=techwiki-web \\\n  -d refresh_token=\"$REFRESH_TOKEN\""
+              }
+            },
+            {
+              "title": "Token Validation",
+              "icon": "✅",
+              "definition": "What your API must check before trusting a request.",
+              "detail": "Fetch the realm's public keys from the JWKS endpoint and verify the signature, issuer, audience and expiry locally — no network call per request. Only then read the roles and act on them.",
+              "code": {
+                "language": "bash",
+                "snippet": "# Public keys used to verify every token signature\n$KC/realms/techwiki/protocol/openid-connect/certs"
+              }
+            },
+            {
+              "title": "Single Sign-On & Sessions",
+              "icon": "🚪",
+              "definition": "One login that opens every connected app, tracked as a session you can end centrally.",
+              "detail": "Keycloak keeps an SSO session cookie for the realm, so the second app logs the user in without a prompt. An admin can view active sessions and log a user out of everything at once.",
+              "code": {
+                "language": "bash",
+                "snippet": "# End the session everywhere, not just in one app\nPOST $KC/realms/techwiki/protocol/openid-connect/logout"
+              }
+            },
+            {
+              "title": "Identity Brokering & Social Login",
+              "icon": "🌐",
+              "definition": "Letting users sign in with Google, GitHub, Microsoft or another corporate identity provider.",
+              "detail": "Keycloak sits in the middle: it authenticates the user against the external provider, then issues its own tokens. Your application keeps talking only to Keycloak and never learns which provider was used.",
+              "code": {
+                "language": "bash",
+                "snippet": "# Realm settings -> Identity providers -> Google / GitHub / OIDC / SAML\n# Accounts can be linked to an existing Keycloak user on first login"
+              }
+            },
+            {
+              "title": "User Federation",
+              "icon": "🗂️",
+              "definition": "Reading users from an existing LDAP or Active Directory instead of copying them in.",
+              "detail": "Keycloak queries the directory on demand and can cache or sync the results. Staff keep their existing corporate credentials while your apps only ever see Keycloak tokens.",
+              "code": {
+                "language": "bash",
+                "snippet": "# User federation -> ldap\n#   Edit mode: READ_ONLY keeps the directory authoritative\n#   Mappers map LDAP attributes onto Keycloak user fields"
+              }
+            },
+            {
+              "title": "Client Scopes & Mappers",
+              "icon": "🧮",
+              "definition": "Controls for which claims end up inside a token.",
+              "detail": "A scope is a named bundle of claims; a mapper copies a user attribute, role or group into the token. Add what your API truly needs and nothing more — tokens travel on every request.",
+              "code": {
+                "language": "json",
+                "snippet": "// A mapper can add any user attribute as a claim\n{\n  \"preferred_username\": \"shraddha\",\n  \"department\": \"quality-engineering\"\n}"
+              }
+            },
+            {
+              "title": "Admin Console & Admin REST API",
+              "icon": "🛠️",
+              "definition": "The web UI for configuring Keycloak, plus the API behind it for automating the same thing.",
+              "detail": "Anything you can click, you can script: create realms, clients, users and roles from CI so environments are reproducible instead of hand-built.",
+              "code": {
+                "language": "bash",
+                "snippet": "curl -X POST \"$KC/admin/realms/techwiki/users\" \\\n  -H \"Authorization: Bearer $ADMIN_TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"username\":\"qa.user\",\"enabled\":true}'"
+              }
+            }
+          ],
+          "code": {
+            "language": "bash",
+            "snippet": "# Try Keycloak locally in one command\ndocker run -p 8080:8080 \\\n  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \\\n  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \\\n  quay.io/keycloak/keycloak:latest start-dev\n\n# 1. Open http://localhost:8080 and sign in as admin\n# 2. Create a realm: techwiki\n# 3. Create a client: techwiki-web (public, PKCE method S256)\n# 4. Create a user and set a password\n# 5. Inspect the endpoints you will call:\n#    http://localhost:8080/realms/techwiki/.well-known/openid-configuration"
+          },
+          "links": [
+            {
+              "label": "Keycloak documentation",
+              "href": "https://www.keycloak.org/documentation"
+            },
+            {
+              "label": "RFC 7636 — Proof Key for Code Exchange",
+              "href": "https://datatracker.ietf.org/doc/html/rfc7636"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-and-llms",
+      "title": "AI & LLMs",
+      "icon": "🤖",
+      "summary": "Software that learns patterns from data — and large language models that turn those patterns into useful text.",
+      "explanation": [
+        "AI is the broad idea of software that behaves intelligently. Machine learning is the practical part of it: instead of hand-writing rules, you show a model many examples and it learns the pattern.",
+        "A large language model (LLM) is a model trained on a huge amount of text to predict the next piece of text. That single skill, done very well, is enough to answer questions, summarise, translate and write code.",
+        "An LLM does not look anything up by default. It only continues your prompt based on what it learned, which is why grounding it with your own data and tools matters so much."
+      ],
+      "keyPoints": [
+        "Token: a chunk of text (roughly 4 characters) — models read and bill in tokens.",
+        "Prompt: the instruction plus context you send to the model.",
+        "Context window: how much text the model can consider at once.",
+        "Embedding: text turned into numbers so similar meanings sit close together.",
+        "Hallucination: a confident answer that is simply wrong.",
+        "RAG: fetch your own documents first, then let the model answer from them.",
+        "Temperature: how adventurous the model is allowed to be."
+      ],
+      "children": [
+        {
+          "slug": "genai",
+          "title": "GenAI",
+          "icon": "✨",
+          "summary": "AI that creates new content — text, images, audio, code — instead of only labelling existing data.",
+          "explanation": [
+            "Generative AI (GenAI) is the family of models that produce something new. Older AI mostly answered \"which category is this?\"; GenAI answers \"here is a draft\".",
+            "The same idea works across formats: language models generate text and code, diffusion models generate images, and speech models generate audio.",
+            "In practice GenAI work is less about training models and more about guiding them: writing good prompts, giving them the right context, connecting them to tools, and checking the output before a user sees it."
+          ],
+          "keyPoints": [
+            "Prompting: clear instructions, examples and output format beat clever wording.",
+            "Grounding: supply facts from your own data instead of trusting memory.",
+            "Structured output: ask for JSON when another program consumes the answer.",
+            "Evaluation: decide up front how you will judge whether an answer is good.",
+            "Guardrails: validate, filter and keep a human in the loop for risky actions.",
+            "Cost and latency are real design constraints, not afterthoughts."
+          ],
+          "children": [
+            {
+              "slug": "agentic-workflows",
+              "title": "Agentic Workflows",
+              "icon": "🔁",
+              "summary": "Letting a model plan, call tools and loop until a goal is reached, instead of replying once and stopping.",
+              "explanation": [
+                "A normal chat call is one question and one answer. An agentic workflow wraps the model in a loop: think, act with a tool, look at the result, and decide the next step.",
+                "The model supplies the reasoning, but your code supplies the structure — which tools exist, when to stop, what happens on failure, and when a human must approve.",
+                "Most production systems sit between the extremes. A fixed pipeline is predictable but rigid; a fully free agent is flexible but unpredictable. You usually want a defined graph of steps with a few decision points."
+              ],
+              "keyPoints": [
+                "Agent loop: reason → act → observe → repeat.",
+                "Tools: functions the model may call, such as search, SQL or an API.",
+                "Memory: short-term scratchpad for this run, long-term store across runs.",
+                "Planning: break a goal into ordered steps before acting.",
+                "Reflection: let the agent critique and retry its own output.",
+                "Human-in-the-loop: pause for approval before anything irreversible.",
+                "Multi-agent: several focused agents coordinated by a supervisor."
+              ],
+              "children": [
+                {
+                  "slug": "langgraph",
+                  "title": "LangGraph",
+                  "icon": "🕸️",
+                  "summary": "A Python framework for building agentic workflows as a graph of steps with shared state, memory and loops.",
+                  "explanation": [
+                    "LangGraph is a library from the LangChain team for building agents as a graph. You define nodes (steps that do work), edges (what runs next) and one shared state object that every node reads and updates.",
+                    "The reason to use a graph is control. Chains run forwards in a straight line, but real agents need loops, branches, retries and pauses. A graph makes those paths explicit, so you can see and test them.",
+                    "Because the state is saved after every step, a LangGraph app can remember a conversation, stop midway for human approval, resume later, and stream progress while it works.",
+                    "Click any card below to see a short definition and a little more detail."
+                  ],
+                  "keyPoints": [
+                    "Install with `pip install langgraph`.",
+                    "You describe the workflow once, then compile it into a runnable app.",
+                    "State is shared, typed and updated by each node — not passed around by hand.",
+                    "Loops and branches are first-class, so retries and tool calling are natural.",
+                    "A checkpointer gives you memory, pause and resume almost for free."
+                  ],
+                  "cards": [
+                    {
+                      "title": "State",
+                      "icon": "📦",
+                      "definition": "The shared dictionary that every node reads from and writes to.",
+                      "detail": "You declare the shape of state once, usually as a TypedDict. A node returns only the keys it changed and LangGraph merges them in, so steps stay small and independent.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "from typing import TypedDict\n\nclass State(TypedDict):\n    question: str\n    answer: str"
+                      }
+                    },
+                    {
+                      "title": "StateGraph",
+                      "icon": "🧩",
+                      "definition": "The builder where you register nodes and edges before compiling the workflow.",
+                      "detail": "StateGraph(State) creates an empty graph bound to your state type. You add everything to it, then call .compile() to get an app you can invoke or stream.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "from langgraph.graph import StateGraph\n\nbuilder = StateGraph(State)\napp = builder.compile()"
+                      }
+                    },
+                    {
+                      "title": "Nodes",
+                      "icon": "⚙️",
+                      "definition": "Plain functions that receive the state and return the parts of it they changed.",
+                      "detail": "A node can call an LLM, hit a database, or do simple Python. Keeping each node to one job makes the workflow easy to test and to re-run after a failure.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "def answer_node(state: State) -> dict:\n    return {\"answer\": f\"You asked: {state['question']}\"}\n\nbuilder.add_node(\"answer\", answer_node)"
+                      }
+                    },
+                    {
+                      "title": "Edges",
+                      "icon": "➡️",
+                      "definition": "Fixed connections that say which node always runs next.",
+                      "detail": "Edges turn isolated nodes into a flow. Use a normal edge whenever the next step never changes.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "builder.add_edge(\"retrieve\", \"answer\")"
+                      }
+                    },
+                    {
+                      "title": "START and END",
+                      "icon": "🏁",
+                      "definition": "Built-in markers for where a run begins and where it finishes.",
+                      "detail": "Every graph needs at least one edge from START. Reaching END stops that path, and the final state is returned to the caller.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "from langgraph.graph import START, END\n\nbuilder.add_edge(START, \"answer\")\nbuilder.add_edge(\"answer\", END)"
+                      }
+                    },
+                    {
+                      "title": "Conditional Edges",
+                      "icon": "🔀",
+                      "definition": "A router function that picks the next node based on the current state.",
+                      "detail": "This is how an agent decides to call a tool, answer directly, or try again. The function returns a label and LangGraph follows the matching branch.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "def route(state: State) -> str:\n    return \"tools\" if state.get(\"needs_tool\") else END\n\nbuilder.add_conditional_edges(\"agent\", route)"
+                      }
+                    },
+                    {
+                      "title": "Reducers",
+                      "icon": "➕",
+                      "definition": "Rules that say how a returned value is merged into existing state.",
+                      "detail": "By default a new value replaces the old one. Annotate a field with add_messages or operator.add when you want items appended instead — the usual choice for chat history.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "from typing import Annotated\nfrom langgraph.graph.message import add_messages\n\nclass State(TypedDict):\n    messages: Annotated[list, add_messages]"
+                      }
+                    },
+                    {
+                      "title": "Cycles and Loops",
+                      "icon": "🔄",
+                      "definition": "Edges that point back to an earlier node so a step can repeat.",
+                      "detail": "Loops are what separate a graph from a chain. Pair them with a counter or a recursion limit so a stuck agent cannot spin forever.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "builder.add_edge(\"tools\", \"agent\")  # go back and think again\napp.invoke(state, {\"recursion_limit\": 10})"
+                      }
+                    },
+                    {
+                      "title": "Tool Node",
+                      "icon": "🛠️",
+                      "definition": "A ready-made node that runs whichever tool the model asked for.",
+                      "detail": "You pass a list of tool functions to ToolNode and it executes the model's tool call, then returns the result as a message the model can read on the next turn.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "from langgraph.prebuilt import ToolNode\n\nbuilder.add_node(\"tools\", ToolNode([search, calculator]))"
+                      }
+                    },
+                    {
+                      "title": "Checkpointer",
+                      "icon": "💾",
+                      "definition": "Storage that saves the state after every step, giving the graph memory.",
+                      "detail": "Compile with a checkpointer and pass a thread_id, and the same conversation can continue later. Swap the in-memory saver for SQLite or Postgres in production.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "from langgraph.checkpoint.memory import MemorySaver\n\napp = builder.compile(checkpointer=MemorySaver())\napp.invoke(state, {\"configurable\": {\"thread_id\": \"user-1\"}})"
+                      }
+                    },
+                    {
+                      "title": "Human-in-the-loop",
+                      "icon": "🙋",
+                      "definition": "Pausing the graph so a person can review or approve before it continues.",
+                      "detail": "Interrupt before a sensitive node, show the pending action to a user, then resume the same thread once they approve or edit the state.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "app = builder.compile(\n    checkpointer=MemorySaver(),\n    interrupt_before=[\"send_email\"],\n)"
+                      }
+                    },
+                    {
+                      "title": "Streaming",
+                      "icon": "📡",
+                      "definition": "Watching the run emit state updates or tokens while it is still working.",
+                      "detail": "stream() yields each node's output as it finishes, so a user sees progress instead of a spinner. Use stream_mode to choose updates, values or tokens.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "for chunk in app.stream(state, stream_mode=\"updates\"):\n    print(chunk)"
+                      }
+                    },
+                    {
+                      "title": "Subgraphs",
+                      "icon": "🧱",
+                      "definition": "A compiled graph used as a single node inside a bigger graph.",
+                      "detail": "Subgraphs keep large workflows readable and let you reuse a tested piece, such as a retrieval flow, in several places.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "research = research_builder.compile()\nbuilder.add_node(\"research\", research)"
+                      }
+                    },
+                    {
+                      "title": "Multi-agent Supervisor",
+                      "icon": "👥",
+                      "definition": "One routing agent that hands work to several specialist agents.",
+                      "detail": "Each specialist is a node with its own tools and prompt. The supervisor reads the state and decides who should act next, or that the task is done.",
+                      "code": {
+                        "language": "python",
+                        "snippet": "def supervisor(state: State) -> str:\n    return state[\"next_agent\"]  # \"researcher\" | \"writer\" | END"
+                      }
+                    }
+                  ],
+                  "code": {
+                    "language": "python",
+                    "snippet": "from typing import TypedDict\nfrom langgraph.graph import StateGraph, START, END\n\nclass State(TypedDict):\n    question: str\n    answer: str\n\ndef answer_node(state: State) -> dict:\n    return {\"answer\": f\"You asked: {state['question']}\"}\n\nbuilder = StateGraph(State)\nbuilder.add_node(\"answer\", answer_node)\nbuilder.add_edge(START, \"answer\")\nbuilder.add_edge(\"answer\", END)\n\napp = builder.compile()\nprint(app.invoke({\"question\": \"What is LangGraph?\"}))"
+                  },
+                  "links": [
+                    {
+                      "label": "LangGraph documentation",
+                      "href": "https://langchain-ai.github.io/langgraph/"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "python",
+          "title": "Python",
+          "icon": "🧪",
+          "summary": "The Python side of AI work — the libraries and patterns used to actually talk to models.",
+          "explanation": [
+            "Python is where almost all AI work happens, so the AI branch has its own Python page. Here the focus is not the language itself but the small set of libraries you reach for when building with models.",
+            "A typical project is a thin layer of Python: load configuration and API keys, build a prompt, call the model, validate what comes back, and store or display the result.",
+            "Async calls, retries and schema validation matter more here than clever algorithms, because most of the time is spent waiting on a model and most of the bugs are badly shaped responses."
+          ],
+          "keyPoints": [
+            "Virtual environments keep each AI project's dependencies separate.",
+            "`openai`, `anthropic` and similar SDKs are the direct way to call a model.",
+            "`langchain` and `langgraph` add structure, tools and agent loops on top.",
+            "`pydantic` validates model output so bad JSON fails loudly and early.",
+            "`asyncio` lets many model calls run at once instead of one after another.",
+            "Keep API keys in environment variables, never in the code."
+          ],
+          "code": {
+            "language": "python",
+            "snippet": "import os\nfrom pydantic import BaseModel\n\nclass Summary(BaseModel):\n    title: str\n    bullets: list[str]\n\nAPI_KEY = os.environ[\"MODEL_API_KEY\"]\n\ndef parse_model_output(raw_json: str) -> Summary:\n    # Fails loudly if the model returned the wrong shape\n    return Summary.model_validate_json(raw_json)"
+          }
+        }
+      ]
+    }
+  ]
+}
